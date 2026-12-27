@@ -1,7 +1,7 @@
-diff --git a/lib/devtools/chunks/legacy-CWpW2G-v.js b/lib/devtools/chunks/legacy-CWpW2G-v.js
-index 974ed97..8eca637 100644
---- a/lib/devtools/chunks/legacy-CWpW2G-v.js
-+++ b/lib/devtools/chunks/legacy-CWpW2G-v.js
+diff --git a/lib/devtools/chunks/legacy-Cdrb24n6.js b/lib/devtools/chunks/legacy-Cdrb24n6.js
+index 012c367..52b21a7 100644
+--- a/lib/devtools/chunks/legacy-Cdrb24n6.js
++++ b/lib/devtools/chunks/legacy-Cdrb24n6.js
 @@ -867,7 +867,7 @@ var Wn = function(e, t, n, r, i) {
  	setWhitelistedShortcuts(e) {}
  	setEyeDropperActive(e) {}
