@@ -36,6 +36,10 @@ jobs:
             git commit -m "chore(beta): refresh lockfile for DSH 0.4.0-rc.1 family pins"
             git push origin "HEAD:${GITHUB_REF_NAME}"
           fi
+      - name: Build community market and Beta
+        run: |
+          yarn workspace dsh-community-market build
+          yarn workspace dsh-plugin-desktop-beta build
       - name: Typecheck Beta
         run: yarn workspace dsh-plugin-desktop-beta typecheck
       - name: Test Beta
