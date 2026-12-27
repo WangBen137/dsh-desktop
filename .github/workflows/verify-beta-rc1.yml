@@ -1,0 +1,32 @@
+name: Verify Beta DSH 0.4.0-rc.1
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: verify-beta-rc1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+      - run: corepack enable
+      - name: Install the packaging workspaces
+        run: yarn workspaces focus dsh-plugin-desktop-beta dsh-plugin-desktop dsh-community-market
+      - name: Typecheck Beta
+        run: yarn workspace dsh-plugin-desktop-beta typecheck
+      - name: Test Beta
+        run: yarn workspace dsh-plugin-desktop-beta test
+      - name: Test community market
+        run: yarn workspace dsh-community-market test

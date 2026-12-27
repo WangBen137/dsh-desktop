@@ -8,7 +8,7 @@ import type { Context } from '@deepseek-ai/cordis'
 import type {} from '@deepseek-ai/dsh-api-workspace-files'
 import type {} from '@deepseek-ai/dsh-fs'
 import type { SessionId } from '@deepseek-ai/dsh-session/types'
-import { parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
+import { isAbsoluteWorkspacePath, parseFileAddress } from '@deepseek-ai/dsh-util-workspace-path'
 
 /** Private Host-to-main answer; never exposed to renderer JavaScript. */
 export interface LocalDragResource {
@@ -28,6 +28,7 @@ export interface LocalDragResource {
 export async function localDragResource(ctx: Context, address: string, cancellation?: AbortSignal): Promise<LocalDragResource | null> {
   const resource = parseFileAddress(address)
   if (resource?.scope !== 'session') throw new Error('File drag requires a Session resource')
+  if (resource.hostId !== undefined || !isAbsoluteWorkspacePath(resource.path)) return null
   const fs = ctx.get('fs')
   const workspaceFiles = ctx.get('workspaceFiles')
   if (fs === undefined || workspaceFiles === undefined) throw new Error('File access unavailable')
@@ -35,10 +36,10 @@ export async function localDragResource(ctx: Context, address: string, cancellat
   signal.throwIfAborted()
   const scope = await workspaceFiles.scopeOf(resource.sessionId as SessionId, signal)
   if (scope === undefined) throw new Error('File drag Session unavailable')
-  const cwd = scope.workspaceRoot
-  const entry = await fs.lstat(resource.path, { cwd }, signal)
+  if (!scope.roots.some(root => root.host.kind === 'local')) return null
+  const entry = await fs.lstat(resource.path, undefined, signal)
   if (entry?.type !== 'file') return null
-  const target = await fs.resolve(resource.path, { cwd, signal })
+  const target = await fs.resolve(resource.path, { signal })
   const path = fs.processPath(target)
   const mapped = fs.processPathFromHostPath(path)
   if (mapped === undefined) return null

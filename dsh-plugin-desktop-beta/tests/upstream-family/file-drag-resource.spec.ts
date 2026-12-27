@@ -32,12 +32,13 @@ async function fixture() {
   ctx.sessions.announce(session)
   ctx.provide('workspaceFiles', {
     scopeOf: (sessionId: SessionId) =>
-      Promise.resolve(ctx.sessions.get(sessionId) === undefined ? undefined : { sessionId, workspaceRoot: root }),
+      Promise.resolve(ctx.sessions.get(sessionId) === undefined ? undefined
+        : { sessionId, roots: [{ host: { kind: 'local' as const }, rootDir: root }] }),
   } as never)
   const path = join(root, '报告.pdf')
   const bytes = Buffer.from('%PDF-1.4\n原始内容\n%%EOF')
   await writeFile(path, bytes)
-  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, '报告.pdf') }
+  return { ctx, root, id, path, bytes, address: sessionFileAddress(id, path) }
 }
 
 /** A read that never completes on its own and rejects once its signal aborts, like a filesystem read held by a slow disk. */
@@ -61,11 +62,13 @@ it('authorizes Session-relative file reads and returns their original digest pri
   })
 })
 
-it('rejects unscoped references and missing Sessions', async () => {
+it('rejects unscoped references and missing Sessions, and declines relative or remote paths', async () => {
   const f = await fixture()
   await expect(localDragResource(f.ctx, f.path)).rejects.toThrow('Session resource')
   await expect(localDragResource(f.ctx, sessionFileAddress('missing', f.path))).rejects.toThrow('Session unavailable')
   await expect(localDragResource(f.ctx, sessionFileAddress(f.id, f.root))).resolves.toBeNull()
+  await expect(localDragResource(f.ctx, sessionFileAddress(f.id, '报告.pdf'))).resolves.toBeNull()
+  await expect(localDragResource(f.ctx, sessionFileAddress(f.id, f.path, 'dev-01'))).resolves.toBeNull()
 })
 
 it('does not authorize borrowing when the filesystem has no Host mapping', async () => {
@@ -83,7 +86,7 @@ it('honors filesystem read denial without returning a path', async () => {
 it.skipIf(process.platform === 'win32')('declines symlink borrowing so the authorized byte reader can copy it', async () => {
   const f = await fixture()
   await symlink(f.path, join(f.root, 'linked.pdf'))
-  expect(await localDragResource(f.ctx, sessionFileAddress(f.id, 'linked.pdf'))).toBeNull()
+  expect(await localDragResource(f.ctx, sessionFileAddress(f.id, join(f.root, 'linked.pdf')))).toBeNull()
 })
 
 it('stops a chunked authorization read when the caller cancels', async () => {
