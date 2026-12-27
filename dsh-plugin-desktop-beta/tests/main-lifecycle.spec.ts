@@ -1430,7 +1430,8 @@ it.each([
   } finally { vi.unstubAllEnvs(); rmSync(home, { recursive: true, force: true }) }
 })
 
-it('retains the Host when hiding to tray, restores the window, keeps failed-Host controls, validates IPC, and stops on explicit quit', async () => {
+// On Linux a compositor close request quits by design; the tray-aware dismiss path is covered by the Linux caption test.
+it.skipIf(process.platform === 'linux')('retains the Host when hiding to tray, restores the window, keeps failed-Host controls, validates IPC, and stops on explicit quit', async () => {
   const home = mkdtempSync(join(tmpdir(), 'next-main-native-'))
   vi.stubEnv('DSH_DESKTOP_NEXT_HOME', home)
   try {
