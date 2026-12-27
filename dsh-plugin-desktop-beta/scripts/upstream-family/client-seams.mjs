@@ -16,7 +16,7 @@ const require = createRequire(join(root, 'dsh-plugin-desktop-beta/package.json')
 const MagicString = require('magic-string')
 const remapping = require('@jridgewell/remapping')
 const ts = require('typescript')
-const version = '0.4.0-alpha.1'
+const version = '0.4.0-rc.1'
 
 function onboarding() {
   function DesktopOnboardingNavigation({ busy, t, onBack, onSkip }) {

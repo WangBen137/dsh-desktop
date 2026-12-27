@@ -1,0 +1,57 @@
+name: Prepare Beta DSH 0.4.0-rc.1 Runtime
+
+on:
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+concurrency:
+  group: prepare-beta-rc1-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  prepare:
+    runs-on: ubuntu-latest
+    timeout-minutes: 120
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+          fetch-depth: 0
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+      - run: corepack enable
+      - name: Build and pack the upstream runtime
+        run: |
+          yarn upstream:install
+          yarn upstream:build:official
+          yarn upstream:pack:dsh
+      - name: Sync the Beta vendored runtime
+        run: node scripts/sync-vendored-runtime.mjs --write --channel beta
+      - name: Install seam helper dependencies
+        run: npm install --prefix "$RUNNER_TEMP/seam-helpers" magic-string@0.30.21 @jridgewell/remapping@2.3.5 typescript@6.0.3
+      - name: Regenerate client seam patches from packed tarballs
+        env:
+          NODE_PATH: ${{ runner.temp }}/seam-helpers/node_modules
+        run: node dsh-plugin-desktop-beta/scripts/upstream-family/client-seams.mjs
+      - name: Refresh lockfile against the new runtime
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
+        run: yarn install
+      - name: Verify vendored runtime
+        run: node scripts/sync-vendored-runtime.mjs --check --channel beta
+      - name: Commit prepared runtime and patches
+        run: |
+          set -euo pipefail
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A vendor/dsh-runtime patches upstream.json package.json yarn.lock dsh-plugin-desktop-beta/package.json dsh-community-market/package.json
+          git status --short | head -80
+          if git diff --cached --quiet; then
+            echo "No prepared changes to commit"
+          else
+            git commit -m "chore(beta): prepare DSH 0.4.0-rc.1 vendored runtime"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi

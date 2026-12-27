@@ -144,7 +144,7 @@ export function wrapFallback(fallback: WebFallback, wrap: ResponderWrappers): We
 /** Profile selections retired by this upstream family; session data is never rewritten. */
 export const RETIRED_PROFILE_BUNDLES: readonly string[] = ['@deepseek-ai/dsh-experimental-agent-team-profile', '@deepseek-ai/dsh-experimental-agent-team-web-profile', '@deepseek-ai/dsh-experimental-tool-worktree', '@deepseek-ai/dsh-deepseek-chat-import', '@deepseek-ai/dsh-client-ui-rewind', '@deepseek-ai/dsh-experimental-ralph-bundle']
 
-// Upstream 0.4.0-alpha.1 removed `@deepseek-ai/dsh-workflow` (#10511). Keep local event declarations so
+// Upstream 0.4.0-rc.1 removed `@deepseek-ai/dsh-workflow` (#10511). Keep local event declarations so
 // developer-diagnostics stays typed and compatible if a profile still mounts a legacy workflow provider.
 interface LegacyWorkflowInfo { readonly id: string }
 interface LegacyWorkflowAgent { readonly seq: number; readonly childId: string; readonly outcome?: string }
