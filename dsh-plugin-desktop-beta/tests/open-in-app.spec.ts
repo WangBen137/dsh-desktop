@@ -66,6 +66,8 @@ vi.mock('@deepseek-ai/dsh-native-command', async importOriginal => ({
   // Linux icons follow a desktop entry's Icon= key; the real helpers parse the entry and read the fixture icon.
   desktopEntryFields: (await importOriginal<typeof import('@deepseek-ai/dsh-native-command')>()).desktopEntryFields,
   desktopApplicationIcon: (await importOriginal<typeof import('@deepseek-ai/dsh-native-command')>()).desktopApplicationIcon,
+  // dsh 0.4.0-rc.1 launches detached applications through this helper, which scrubs ELECTRON_RUN_AS_NODE itself.
+  launchDetached: (await importOriginal<typeof import('@deepseek-ai/dsh-native-command')>()).launchDetached,
 }))
 
 beforeEach(() => {

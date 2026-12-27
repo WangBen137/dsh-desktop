@@ -201,6 +201,7 @@
     "@deepseek-ai/dsh-session-projection": "0.4.0-rc.1",
     "@deepseek-ai/dsh-session-query": "0.4.0-rc.1",
     "@deepseek-ai/dsh-session-reference": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-session-search": "0.4.0-rc.1",
     "@deepseek-ai/dsh-session-stats": "0.4.0-rc.1",
     "@deepseek-ai/dsh-session-store": "0.4.0-rc.1",
     "@deepseek-ai/dsh-session-telemetry": "0.4.0-rc.1",
