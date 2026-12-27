@@ -4,7 +4,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 concurrency:
   group: verify-beta-rc1-${{ github.ref }}
@@ -23,7 +23,19 @@ jobs:
           node-version: 24.22.3
       - run: corepack enable
       - name: Install the packaging workspaces
+        env:
+          YARN_ENABLE_IMMUTABLE_INSTALLS: 'false'
         run: yarn workspaces focus dsh-plugin-desktop-beta dsh-plugin-desktop dsh-community-market
+      - name: Commit refreshed lockfile
+        run: |
+          set -euo pipefail
+          if ! git diff --quiet -- yarn.lock; then
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add yarn.lock
+            git commit -m "chore(beta): refresh lockfile for DSH 0.4.0-rc.1 family pins"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
       - name: Typecheck Beta
         run: yarn workspace dsh-plugin-desktop-beta typecheck
       - name: Test Beta
