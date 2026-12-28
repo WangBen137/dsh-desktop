@@ -11,6 +11,15 @@ on:
           - universal
           - arm64
           - x64
+      runner:
+        description: macOS runner label
+        type: choice
+        default: macos-latest
+        options:
+          - macos-latest
+          - macos-15
+          - macos-14
+          - macos-13
 
 permissions:
   contents: read
@@ -21,7 +30,7 @@ concurrency:
 
 jobs:
   package-macos:
-    runs-on: macos-latest
+    runs-on: ${{ inputs.runner || 'macos-latest' }}
     timeout-minutes: 90
     env:
       MAC_SMOKE_ARCH: ${{ inputs.arch || 'universal' }}
