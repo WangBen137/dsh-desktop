@@ -50,6 +50,11 @@ jobs:
           sudo xcode-select -s "$latest/Contents/Developer"
           xcodebuild -version
           xcrun swift --version
+          major=$(xcodebuild -version | sed -n 's/^Xcode \([0-9]*\).*/\1/p')
+          if [ "${major:-0}" -lt 26 ]; then
+            echo "Xcode ${major} is older than 26; enabling Swift 5 language mode for the Computer Use helper."
+            echo "DSH_CUA_SWIFT_LANGUAGE_VERSION=5" >> "$GITHUB_ENV"
+          fi
       - name: Install the packaging workspaces
         run: yarn workspaces focus dsh-plugin-desktop-beta dsh-plugin-desktop dsh-community-market
       - name: Run the macOS-only Beta specs
