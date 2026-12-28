@@ -1,0 +1,61 @@
+name: Build Beta macOS DMG
+
+on:
+  workflow_dispatch:
+    inputs:
+      arch:
+        description: macOS architectures to package
+        type: choice
+        default: universal
+        options:
+          - universal
+          - arm64
+          - x64
+
+permissions:
+  contents: read
+
+concurrency:
+  group: build-beta-macos-dmg-${{ github.ref }}
+  cancel-in-progress: false
+
+jobs:
+  package-macos:
+    runs-on: macos-latest
+    timeout-minutes: 90
+    env:
+      MAC_SMOKE_ARCH: ${{ inputs.arch || 'universal' }}
+    steps:
+      - uses: actions/checkout@v6
+        with:
+          submodules: recursive
+      - uses: actions/setup-node@v6
+        with:
+          node-version: 24.22.3
+      - run: corepack enable
+      - name: Install the packaging workspaces
+        run: yarn workspaces focus dsh-plugin-desktop-beta dsh-plugin-desktop dsh-community-market
+      - name: Run the macOS-only Beta specs
+        run: node scripts/test-platform-specs.mjs
+      - name: Build the macOS package gate
+        run: yarn workspace dsh-plugin-desktop-beta check:mac-package:platform
+      - name: Build unsigned macOS DMG
+        env:
+          DSH_PACKAGE_CHECK_ALREADY_RAN: '1'
+          DSH_MAC_SMOKE_ARCH: ${{ env.MAC_SMOKE_ARCH }}
+          DSH_MAC_SMOKE_TARGET: dmg
+          DSH_MAC_PACKAGE_COMPRESSION: normal
+        run: yarn workspace dsh-plugin-desktop-beta dist:mac-smoke
+      - name: Write DMG checksums
+        run: |
+          set -euo pipefail
+          cd dsh-plugin-desktop-beta/dist/mac-smoke
+          ls -lh
+          shasum -a 256 *.dmg | tee "SHA256SUMS-macos-${MAC_SMOKE_ARCH}.txt"
+      - uses: actions/upload-artifact@v6
+        with:
+          name: macos-beta-${{ env.MAC_SMOKE_ARCH }}-dmg
+          path: |
+            dsh-plugin-desktop-beta/dist/mac-smoke/*.dmg
+            dsh-plugin-desktop-beta/dist/mac-smoke/SHA256SUMS-macos-${{ env.MAC_SMOKE_ARCH }}.txt
+          if-no-files-found: error
