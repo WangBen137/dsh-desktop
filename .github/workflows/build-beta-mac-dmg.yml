@@ -37,6 +37,19 @@ jobs:
         with:
           node-version: 24.22.3
       - run: corepack enable
+      - name: Inspect installed Xcode toolchains
+        run: |
+          ls -d /Applications/Xcode*.app 2>/dev/null || true
+          xcodebuild -version || true
+          xcrun swift --version || true
+      - name: Select the newest installed Xcode
+        run: |
+          set -euo pipefail
+          latest=$(ls -d /Applications/Xcode*.app | sort -V | tail -1)
+          echo "Selecting $latest"
+          sudo xcode-select -s "$latest/Contents/Developer"
+          xcodebuild -version
+          xcrun swift --version
       - name: Install the packaging workspaces
         run: yarn workspaces focus dsh-plugin-desktop-beta dsh-plugin-desktop dsh-community-market
       - name: Run the macOS-only Beta specs
