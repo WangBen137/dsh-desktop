@@ -224,6 +224,17 @@ export function prepareCuaNative(
     if (existsSync(cuaNativeDir)) cpSync(cuaNativeDir, cuaStage, { recursive: true, filter: copyFilter })
     const appCastNativeDir = appCastDir === undefined ? undefined : join(appCastDir, 'native')
     if (appCastNativeDir !== undefined && existsSync(appCastNativeDir)) cpSync(appCastNativeDir, appCastStage, { recursive: true, filter: copyFilter })
+    // Older Xcode toolchains (Swift 6.1 and earlier) reject rc.1's concurrency-relaxed Swift 6
+    // sources; an explicit opt-in builds the same helper in Swift 5 language mode instead.
+    if (process.env.DSH_CUA_SWIFT_LANGUAGE_VERSION === '5') {
+      const packageSwift = join(cuaStage, 'Package.swift')
+      if (existsSync(packageSwift)) {
+        const manifest = readFileSync(packageSwift, 'utf8')
+        if (manifest.includes('swiftLanguageModes: [.v6]')) {
+          writeFileSync(packageSwift, manifest.replace('swiftLanguageModes: [.v6]', 'swiftLanguageModes: [.v5]'))
+        }
+      }
+    }
     try {
       run(['python3', join(cuaStage, 'build_app.py'), '--scratch-path', scratch,
         '--output-directory', directory, '--arch', arch === 'x64' ? 'x86_64' : 'arm64', '--variant', 'release', '--identity', '-'])
